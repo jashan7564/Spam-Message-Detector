@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spam Message Detector</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc);
+      color: #0f172a;
+      padding: 32px;
+    }
+
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+      padding: 28px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .icon-box {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    h1 {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #475569;
+      font-size: 15px;
+    }
+
+    .description {
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 18px;
+      font-size: 16px;
+      outline: none;
+      transition: 0.2s ease;
+      background: #f8fafc;
+    }
+
+    textarea:focus {
+      border-color: #0f172a;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .primary {
+      background: #0f172a;
+      color: white;
+    }
+
+    .secondary {
+      background: white;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+
+    .ghost {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge.spam {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge.safe {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .panel {
+      background: #f8fafc;
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid #e2e8f0;
+      margin-top: 18px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #475569;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #0f172a;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .reasons h3,
+    .ideas h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+
+    .reasons ul,
+    .ideas ul {
+      padding-left: 18px;
+      color: #475569;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .muted {
+      color: #64748b;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <div class="hero">
+        <div class="icon-box">✉️</div>
+        <div>
+          <h1>Spam Message Detector</h1>
+          <p class="subtitle">Input: SMS · Output: Spam / Not Spam</p>
+        </div>
+      </div>
+
+      <p class="description">
+        Paste any SMS below and this detector will analyze suspicious wording, links, urgency patterns,
+        and conversational signals to predict whether the message looks like spam.
+      </p>
+
+      <textarea id="messageInput" placeholder="Enter an SMS message here..."></textarea>
+
+      <div class="button-group">
+        <button class="primary" onclick="loadSpamSample()">Load Spam Sample</button>
+        <button class="secondary" onclick="loadNormalSample()">Load Normal Sample</button>
+        <button class="ghost" onclick="clearMessage()">Clear</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <div class="result-header">
+          <div>
+            <h2 style="font-size: 26px; margin-bottom: 6px;">Detection Result</h2>
+            <p class="muted">Instant classification based on SMS content.</p>
+          </div>
+          <div id="predictionBadge" class="badge safe">✅ Not Spam</div>
+        </div>
+
+        <div class="panel">
+          <div class="label-row">
+            <span>Confidence</span>
+            <span id="confidenceText">0%</span>
+          </div>
+          <div class="progress">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+        </div>
+
+        <div class="panel reasons">
+          <h3>Why this result?</h3>
+          <ul id="reasonsList">
+            <li>Enter an SMS message to analyze.</li>
+          </ul>
+        </div>
+      </div>
+
+  <script>
+    const spamKeywords = [
+      "free", "winner", "won", "claim", "urgent", "click", "offer", "prize",
+      "limited", "congratulations", "loan", "credit", "otp", "verify", "exclusive",
+      "cash", "bonus", "gift", "subscribe", "buy now", "call now", "risk free",
+      "guaranteed", "act now", "http", "www"
+    ];
+
+    const safeKeywords = [
+      "meeting", "class", "assignment", "home", "mom", "dad", "project",
+      "lunch", "reached", "coming", "tomorrow", "notes", "thanks"
+    ];
+
+    const input = document.getElementById("messageInput");
+    const predictionBadge = document.getElementById("predictionBadge");
+    const confidenceText = document.getElementById("confidenceText");
+    const progressBar = document.getElementById("progressBar");
+    const reasonsList = document.getElementById("reasonsList");
+
+    function analyzeMessage(message) {
+      const text = message.toLowerCase().trim();
+
+      if (!text) {
+        return {
+          label: "Not Spam",
+          confidence: 0,
+          reasons: ["Enter an SMS message to analyze."]
+        };
+      }
+
+      let score = 0;
+      const reasons = [];
+
+      const matchedSpam = spamKeywords.filter(word => text.includes(word));
+      const matchedSafe = safeKeywords.filter(word => text.includes(word));
+
+      if (matchedSpam.length) {
+        score += matchedSpam.length * 18;
+        reasons.push(`Suspicious keywords found: ${matchedSpam.slice(0, 5).join(", ")}`);
+      }
+
+      if (/\b\d{4,6}\b/.test(text) && (text.includes("otp") || text.includes("verify"))) {
+        score += 20;
+        reasons.push("Contains verification-style wording and numeric code patterns.");
+      }
+
+      if (/https?:\/\//.test(text) || /www\./.test(text)) {
+        score += 20;
+        reasons.push("Contains a link, which is common in promotional or phishing SMS.");
+      }
+
+      if ((text.match(/!/g) || []).length >= 2) {
+        score += 10;
+        reasons.push("Uses repeated exclamation marks for pressure or hype.");
+      }
+
+      if (text.length < 20 && matchedSpam.length > 0) {
+        score += 8;
+        reasons.push("Very short promotional text can be suspicious.");
+      }
+
+      if (matchedSafe.length) {
+        score -= matchedSafe.length * 10;
+        reasons.push(`Normal conversation signals found: ${matchedSafe.slice(0, 4).join(", ")}`);
+      }
+
+      score = Math.max(0, Math.min(score, 100));
+
+      const label = score >= 45 ? "Spam" : "Not Spam";
+      const confidence = score >= 45 ? score : Math.max(60, 100 - score);
+
+      if (!reasons.length) {
+        reasons.push("No strong spam indicators were detected.");
+      }
+
+      return { label, confidence, reasons };
+    }
+
+    function renderResult() {
+      const result = analyzeMessage(input.value);
+      const isSpam = result.label === "Spam";
+
+      predictionBadge.textContent = isSpam ? "⚠️ Spam" : "✅ Not Spam";
+      predictionBadge.className = `badge ${isSpam ? "spam" : "safe"}`;
+
+      confidenceText.textContent = `${result.confidence}%`;
+      progressBar.style.width = `${result.confidence}%`;
+
+      reasonsList.innerHTML = "";
+      result.reasons.forEach(reason => {
+        const li = document.createElement("li");
+        li.textContent = reason;
+        reasonsList.appendChild(li);
+      });
+    }
+
+    function loadSpamSample() {
+      input.value = "Congratulations! You won a FREE iPhone. Click http://claim-now.com and claim your prize urgently!!!";
+      renderResult();
+    }
+
+    function loadNormalSample() {
+      input.value = "Hey, I reached home. We have class tomorrow at 10. Send me the notes when free.";
+      renderResult();
+    }
+
+    function clearMessage() {
+      input.value = "";
+      renderResult();
+    }
+
+    input.addEventListener("input", renderResult);
+    renderResult();
+  </script>
+</body>
+</html>
